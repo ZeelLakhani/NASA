@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AtmosPlan - Weather Comfort Predictor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .input-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            flex: 1;
+            min-width: 300px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .results-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            flex: 1.5;
+            min-width: 300px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #1a2980;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .weather-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .weather-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .weather-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .weather-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .weather-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin-top: 20px;
+        }
+        
+        .summary {
+            background: #eef7ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+        
+        .summary-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #1a2980;
+        }
+        
+        .summary-text {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .recommendation {
+            font-weight: 600;
+            color: #1a2980;
+            margin-top: 10px;
+        }
+        
+        .disclaimer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AtmosPlan</h1>
+            <p class="tagline">Plan your outdoor activities with confidence</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="input-panel">
+                <h2 class="panel-title"><i class="fas fa-sliders-h"></i> Activity Details</h2>
+                
+                <div class="input-group">
+                    <label for="location"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" id="location" placeholder="Enter a location" value="San Francisco, CA">
+                </div>
+                
+                <div class="input-group">
+                    <label for="date"><i class="fas fa-calendar-alt"></i> Date</label>
+                    <input type="date" id="date">
+                </div>
+                
+                <div class="input-group">
+                    <label for="time"><i class="fas fa-clock"></i> Time</label>
+                    <input type="time" id="time" value="10:00">
+                </div>
+                
+                <div class="input-group">
+                    <label for="activity"><i class="fas fa-hiking"></i> Activity Type</label>
+                    <select id="activity">
+                        <option value="hiking">Hiking</option>
+                        <option value="cycling">Cycling</option>
+                        <option value="picnic">Picnic</option>
+                        <option value="beach">Beach Day</option>
+                        <option value="running">Running</option>
+                    </select>
+                </div>
+                
+                <button id="predict-btn"><i class="fas fa-cloud-sun-rain"></i> Predict Weather Comfort</button>
+            </div>
+            
+            <div class="results-panel">
+                <h2 class="panel-title"><i class="fas fa-chart-pie"></i> Comfort Predictions</h2>
+                
+                <div class="weather-cards">
+                    <div class="weather-card">
+                        <div class="weather-icon" style="color: #ff6b6b;">🌡️</div>
+                        <div class="weather-title">Very Hot</div>
+                        <div class="weather-value" id="hot-value">25%</div>
+                    </div>
+                    
+                    <div class="weather-card">
+                        <div class="weather-icon" style="color: #339af0;">❄️</div>
+                        <div class="weather-title">Very Cold</div>
+                        <div class="weather-value" id="cold-value">5%</div>
+                    </div>
+                    
+                    <div class="weather-card">
+                        <div class="weather-icon" style="color: #20c997;">🌬️</div>
+                        <div class="weather-title">Very Windy</div>
+                        <div class="weather-value" id="windy-value">35%</div>
+                    </div>
+                    
+                    <div class="weather-card">
+                        <div class="weather-icon" style="color: #228be6;">🌧️</div>
+                        <div class="weather-title">Very Wet</div>
+                        <div class="weather-value" id="wet-value">15%</div>
+                    </div>
+                    
+                    <div class="weather-card">
+                        <div class="weather-icon" style="color: #7950f2;">😣</div>
+                        <div class="weather-title">Uncomfortable</div>
+                        <div class="weather-value" id="uncomfortable-value">30%</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="weather-chart"></canvas>
+                </div>
+                
+                <div class="summary">
+                    <h3 class="summary-title"><i class="fas fa-info-circle"></i> Activity Summary</h3>
+                    <p class="summary-text" id="summary-text">Enter your activity details and click "Predict Weather Comfort" to get a personalized forecast analysis.</p>
+                    <p class="recommendation" id="recommendation-text">Perfect day for outdoor activities!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="disclaimer">
+            <p>This is a demonstration app. In a real application, we would integrate with NASA's Earth observation data APIs for accurate weather predictions.</p>
+        </div>
+    </div>
+
+    <script>
+        // Set default date to next Saturday
+        document.addEventListener('DOMContentLoaded', function() {
+            const nextSaturday = getNextSaturday();
+            document.getElementById('date').valueAsDate = nextSaturday;
+            
+            // Initialize chart
+            initWeatherChart();
+            
+            // Set up event listener
+            document.getElementById('predict-btn').addEventListener('click', predictWeather);
+        });
+        
+        // Function to get next Saturday
+        function getNextSaturday() {
+            const today = new Date();
+            const dayOfWeek = today.getDay(); // 0 = Sunday, 6 = Saturday
+            let daysUntilSaturday = 6 - dayOfWeek;
+            if (daysUntilSaturday <= 0) daysUntilSaturday += 7;
+            
+            const nextSaturday = new Date();
+            nextSaturday.setDate(today.getDate() + daysUntilSaturday);
+            return nextSaturday;
+        }
+        
+        // Initialize the weather chart
+        let weatherChart;
+        function initWeatherChart() {
+            const ctx = document.getElementById('weather-chart').getContext('2d');
+            weatherChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Very Hot', 'Very Cold', 'Very Windy', 'Very Wet', 'Uncomfortable'],
+                    datasets: [{
+                        label: 'Probability (%)',
+                        data: [25, 5, 35, 15, 30],
+                        backgroundColor: [
+                            'rgba(255, 107, 107, 0.7)',
+                            'rgba(51, 154, 240, 0.7)',
+                            'rgba(32, 201, 151, 0.7)',
+                            'rgba(34, 139, 230, 0.7)',
+                            'rgba(121, 80, 242, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgb(255, 107, 107)',
+                            'rgb(51, 154, 240)',
+                            'rgb(32, 201, 151)',
+                            'rgb(34, 139, 230)',
+                            'rgb(121, 80, 242)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Predict weather function (simulated)
+        function predictWeather() {
+            const location = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const time = document.getElementById('time').value;
+            const activity = document.getElementById('activity').value;
+            
+            // Simulate API call and data processing
+            simulateDataProcessing(location, date, time, activity);
+        }
+        
+        // Simulate data processing and update UI
+        function simulateDataProcessing(location, date, time, activity) {
+            // Show loading state
+            document.getElementById('summary-text').textContent = 'Processing weather data for ' + location + '...';
+            
+            // Simulate API delay
+            setTimeout(() => {
+                // Generate random weather data based on location and activity
+                const hotValue = Math.floor(Math.random() * 40);
+                const coldValue = Math.floor(Math.random() * 20);
+                const windyValue = Math.floor(Math.random() * 50);
+                const wetValue = Math.floor(Math.random() * 30);
+                
+                // Calculate uncomfortable value (combination of factors)
+                const uncomfortableValue = Math.min(95, Math.floor(
+                    (hotValue * 0.3) + 
+                    (coldValue * 0.2) + 
+                    (windyValue * 0.25) + 
+                    (wetValue * 0.25) + 
+                    (Math.random() * 10)
+                ));
+                
+                // Update values
+                document.getElementById('hot-value').textContent = hotValue + '%';
+                document.getElementById('cold-value').textContent = coldValue + '%';
+                document.getElementById('windy-value').textContent = windyValue + '%';
+                document.getElementById('wet-value').textContent = wetValue + '%';
+                document.getElementById('uncomfortable-value').textContent = uncomfortableValue + '%';
+                
+                // Update chart
+                weatherChart.data.datasets[0].data = [hotValue, coldValue, windyValue, wetValue, uncomfortableValue];
+                weatherChart.update();
+                
+                // Generate summary text based on conditions
+                let summary = `For ${location} on ${date} at ${time}, the weather conditions for ${activity} are expected to be `;
+                
+                if (uncomfortableValue < 20) {
+                    summary += "very comfortable. ";
+                } else if (uncomfortableValue < 40) {
+                    summary += "mostly comfortable. ";
+                } else if (uncomfortableValue < 60) {
+                    summary += "moderately comfortable. ";
+                } else if (uncomfortableValue < 80) {
+                    summary += "somewhat uncomfortable. ";
+                } else {
+                    summary += "very uncomfortable. ";
+                }
+                
+                // Add details
+                if (hotValue > 30) {
+                    summary += "There's a significant chance of hot conditions. ";
+                }
+                
+                if (coldValue > 20) {
+                    summary += "It might be colder than expected. ";
+                }
+                
+                if (windyValue > 30) {
+                    summary += "Wind could be a factor. ";
+                }
+                
+                if (wetValue > 25) {
+                    summary += "Precipitation is possible. ";
+                }
+                
+                document.getElementById('summary-text').textContent = summary;
+                
+                // Generate recommendation
+                let recommendation = "Recommendation: ";
+                if (uncomfortableValue < 30) {
+                    recommendation += "Excellent conditions for your activity!";
+                } else if (uncomfortableValue < 50) {
+                    recommendation += "Good conditions. Proceed with your plans.";
+                } else if (uncomfortableValue < 70) {
+                    recommendation += "Fair conditions. Consider a backup plan.";
+                } else {
+                    recommendation += "Challenging conditions. You might want to reschedule.";
+                }
+                
+                document.getElementById('recommendation-text').textContent = recommendation;
+                
+            }, 1500); // Simulate 1.5 second API delay
+        }
+    </script>
+</body>
+</html>
